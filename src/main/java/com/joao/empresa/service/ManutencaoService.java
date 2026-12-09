@@ -179,7 +179,6 @@ public class ManutencaoService {
         return manutencao;
     }
 
-    // os outros vão só alterar estado da manutenção, essa aqui vai mexer com bd, por isso tem q ser aqui
     @Transactional
     public void excluir(Integer id) {
 
