@@ -13,6 +13,8 @@ import com.joao.empresa.repository.UsuarioRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import com.joao.empresa.security.ControleAcesso;
+import org.springframework.security.core.Authentication;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -235,6 +237,42 @@ public class ManutencaoService {
                     "O ID deve ser um número positivo."
             );
         }
+    }
+
+    public List<Manutencao> listarMinhas(Authentication authentication) {
+
+        Integer usuarioId = ControleAcesso.usuarioId(authentication);
+
+        return manutencaoRepository
+                .findByTecnicoResponsavel_IdOrderByIdAsc(
+                        usuarioId
+                );
+    }
+
+    public Manutencao buscarPorIdAutorizado(
+            Integer id,
+            Authentication authentication
+    ) {
+
+        Manutencao manutencao = buscarPorId(id);
+
+        ControleAcesso.exigirAcessoManutencao(manutencao, authentication);
+
+        return manutencao;
+    }
+
+    @Transactional
+    public Manutencao finalizarAutorizado(
+            Integer id,
+            BigDecimal custo,
+            Authentication authentication
+    ) {
+
+        Manutencao manutencao = buscarPorIdAutorizado(id, authentication);
+
+        manutencao.finalizar(custo, LocalDate.now());
+
+        return manutencao;
     }
 
 }
