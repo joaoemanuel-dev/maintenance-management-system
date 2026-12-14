@@ -15,6 +15,9 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.AuthenticationException;
+import org.springframework.dao.OptimisticLockingFailureException;
 
 import java.time.LocalDateTime;
 
@@ -126,4 +129,45 @@ public class GlobalExceptionHandler {
                 .status(status)
                 .body(erro);
     }
+
+    @ExceptionHandler(AuthenticationException.class)
+    public ResponseEntity<ErrorResponse> tratarAutenticacao(
+            AuthenticationException exception,
+            HttpServletRequest request
+    ) {
+
+        return criarResposta(
+                HttpStatus.UNAUTHORIZED,
+                "Credenciais inválidas.",
+                request.getRequestURI()
+        );
+    }
+
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<ErrorResponse> tratarAcessoNegado(
+            AccessDeniedException exception,
+            HttpServletRequest request
+    ) {
+
+        return criarResposta(
+                HttpStatus.FORBIDDEN,
+                "Você não possui permissão para esta operação.",
+                request.getRequestURI()
+        );
+    }
+
+    @ExceptionHandler(OptimisticLockingFailureException.class)
+    public ResponseEntity<ErrorResponse> tratarConcorrencia(
+            OptimisticLockingFailureException exception,
+            HttpServletRequest request
+    ) {
+
+        return criarResposta(
+                HttpStatus.CONFLICT,
+                "O registro foi alterado por outro usuário. "
+                        + "Consulte novamente antes de continuar.",
+                request.getRequestURI()
+        );
+    }
+
 }
