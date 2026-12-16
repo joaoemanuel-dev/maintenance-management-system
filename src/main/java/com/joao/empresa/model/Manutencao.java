@@ -49,6 +49,10 @@ public class Manutencao extends Entidade {
         }
     }
 
+    @Version
+    @Column(name = "versao", nullable = false)
+    private Long versao;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "tipo_manutencao", nullable = false, length = 20)
     private TipoManutencao tipoManutencao;
