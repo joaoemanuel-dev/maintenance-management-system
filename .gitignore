@@ -41,3 +41,6 @@ build/
 ### Windows ###
 Thumbs.db
 desktop.ini
+
+### Senhas de acesso à api ###
+.env
