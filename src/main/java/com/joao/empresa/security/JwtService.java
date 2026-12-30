@@ -20,7 +20,7 @@ public class JwtService {
     @Value("${app.security.jwt.issuer}")
     private String issuer;
 
-    private static final long EXPIRACAO = 900L;
+    private static final long EXPIRACAO = 3600L;
 
     public LoginResponse gerarToken(UsuarioPrincipal usuario) {
 
