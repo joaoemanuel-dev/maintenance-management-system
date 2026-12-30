@@ -11,6 +11,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.security.core.Authentication;
 
 import java.net.URI;
 import java.util.List;
@@ -42,12 +43,11 @@ public class ManutencaoController {
 
     @Operation(summary = "Busca uma manutenção pelo ID")
     @GetMapping("/{id}")
-    public ResponseEntity<ManutencaoResponse> buscarPorId(@PathVariable Integer id){ // espero http com o body dentro
+    public ResponseEntity<ManutencaoResponse> buscarPorId(@PathVariable Integer id, Authentication authentication) {
 
-        Manutencao manutencao = manutencaoService.buscarPorId(id);
+        Manutencao manutencao = manutencaoService.buscarPorIdAutorizado(id, authentication);
 
         return ResponseEntity.ok(ManutencaoResponse.from(manutencao));
-
     }
 
     @Operation(summary = "Lista as manutenções em andamento")
@@ -173,15 +173,18 @@ public class ManutencaoController {
     @PatchMapping("/{id}/finalizar")
     public ResponseEntity<ManutencaoResponse> finalizar(
             @PathVariable Integer id,
-            @Valid @RequestBody FinalizarManutencaoRequest request
+            @Valid @RequestBody FinalizarManutencaoRequest request,
+            Authentication authentication
     ) {
 
         Manutencao manutencao =
-                manutencaoService.finalizar(id, request.custo());
+                manutencaoService.finalizarAutorizado(
+                        id,
+                        request.custo(),
+                        authentication
+                );
 
-        return ResponseEntity.ok(
-                ManutencaoResponse.from(manutencao)
-        );
+        return ResponseEntity.ok(ManutencaoResponse.from(manutencao));
     }
 
     @Operation(summary = "Cancela uma manutenção")
@@ -207,6 +210,21 @@ public class ManutencaoController {
         // delete = deu tudo certo mas não tenho nada pra mandar no body
         return ResponseEntity.noContent().build();
 
+    }
+
+    @Operation(summary = "Lista as próprias manutenções") // do técnico
+    @GetMapping("/minhas")
+    public ResponseEntity<List<ManutencaoResponse>> listarMinhas(
+            Authentication authentication
+    ) {
+
+        List<ManutencaoResponse> manutencoes =
+                manutencaoService.listarMinhas(authentication)
+                        .stream()
+                        .map(ManutencaoResponse::from)
+                        .toList();
+
+        return ResponseEntity.ok(manutencoes);
     }
 
 }

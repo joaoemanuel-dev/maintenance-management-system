@@ -65,6 +65,11 @@ services:
       # Senha utilizada pela aplicação para acessar o banco
       DB_PASSWORD: root
 
+      JWT_SECRET: ${JWT_SECRET:?Configure JWT_SECRET}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      DOCS_PUBLIC: ${DOCS_PUBLIC:-false}
+
     # Define que a aplicação depende do banco de dados
     depends_on:
       db:

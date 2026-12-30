@@ -4,6 +4,8 @@ import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import java.util.UUID;
 
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED) // pro JPA reconstruir
@@ -43,6 +45,26 @@ public abstract class Usuario extends Entidade {
 
     @Column(nullable = false, length = 150)
     private String email;
+
+    @JsonIgnore
+    @Column(name = "senha_hash", length = 255)
+    private String senhaHash;
+
+    @JsonIgnore
+    @Column(name = "versao_credencial", length = 36)
+    private String versaoCredencial;
+
+    public void definirSenhaHash(String senhaHash) {
+
+        if (senhaHash == null || senhaHash.isBlank()) {
+            throw new IllegalArgumentException(
+                    "O hash da senha é obrigatório."
+            );
+        }
+
+        this.senhaHash = senhaHash;
+        this.versaoCredencial = UUID.randomUUID().toString();
+    }
 
     protected Usuario(
             String nome,
