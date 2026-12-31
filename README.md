@@ -117,7 +117,7 @@ sequenceDiagram
     B-->>S: Credenciais cadastradas
     S->>S: Verifica senha com BCrypt
     S-->>A: Identidade autenticada
-    A-->>C: JWT assinado (15 minutos)
+    A-->>C: JWT assinado (1 hora)
     C->>S: Requisição + Authorization Bearer
     S->>S: Valida assinatura, emissor, audiência e validade
     S->>B: Consulta usuário, perfil e versão da credencial
